@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - GitLab Wrapped</title>
+    <meta name="description" content="Dashboard completo de métricas de GitLab">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="../index.html" class="logo">
+                    <svg width="32" height="32" viewBox="0 0 48 48" fill="none">
+                        <path d="M24 4L44 40H4L24 4Z" fill="url(#gradient1)" />
+                        <defs>
+                            <linearGradient id="gradient1" x1="4" y1="40" x2="44" y2="4">
+                                <stop stop-color="#FC6D26" />
+                                <stop offset="1" stop-color="#FCA326" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span>GitLab Wrapped</span>
+                </a>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-item active" data-section="overview">
+                    <span class="nav-icon">📊</span>
+                    <span>Overview</span>
+                </a>
+                <a href="#commits" class="nav-item" data-section="commits">
+                    <span class="nav-icon">📝</span>
+                    <span>Commits</span>
+                </a>
+                <a href="#merge-requests" class="nav-item" data-section="merge-requests">
+                    <span class="nav-icon">🔀</span>
+                    <span>Merge Requests</span>
+                </a>
+                <a href="#activity" class="nav-item" data-section="activity">
+                    <span class="nav-icon">📅</span>
+                    <span>Actividad</span>
+                </a>
+                <a href="#projects" class="nav-item" data-section="projects">
+                    <span class="nav-icon">📁</span>
+                    <span>Proyectos</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="../wrapped/index.html" class="wrapped-link">
+                    🎁 Ver Wrapped
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-left">
+                    <h1>Dashboard</h1>
+                    <span class="year-badge" id="yearBadge">2025</span>
+                </div>
+                <div class="header-right">
+                    <button class="btn-refresh" id="refreshBtn" title="Actualizar datos">
+                        🔄
+                    </button>
+                </div>
+            </header>
+
+            <!-- Overview Section -->
+            <section class="section" id="overview">
+                <h2 class="section-title">Resumen General</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-value" id="totalCommits">0</div>
+                        <div class="stat-label">Commits</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔀</div>
+                        <div class="stat-value" id="totalMRs">0</div>
+                        <div class="stat-label">Merge Requests</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🐛</div>
+                        <div class="stat-value" id="totalIssues">0</div>
+                        <div class="stat-label">Issues</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📁</div>
+                        <div class="stat-value" id="totalProjects">0</div>
+                        <div class="stat-label">Proyectos</div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>Commits por Semana</h3>
+                        <div class="chart-container">
+                            <canvas id="weeklyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Actividad por Hora</h3>
+                        <div class="chart-container">
+                            <canvas id="hourlyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Commits Section -->
+            <section class="section hidden" id="commits">
+                <h2 class="section-title">Commits</h2>
+
+                <div class="stats-row">
+                    <div class="stat-card horizontal">
+                        <div class="stat-icon">➕</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="linesAdded">0</div>
+                            <div class="stat-label">Líneas añadidas</div>
+                        </div>
+                    </div>
+                    <div class="stat-card horizontal">
+                        <div class="stat-icon">➖</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="linesDeleted">0</div>
+                            <div class="stat-label">Líneas eliminadas</div>
+                        </div>
+                    </div>
+                    <div class="stat-card horizontal">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="netLines">0</div>
+                            <div class="stat-label">Líneas netas</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card full-width">
+                    <h3>Commits por Día de la Semana</h3>
+                    <div class="chart-container large">
+                        <canvas id="dayChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Merge Requests Section -->
+            <section class="section hidden" id="merge-requests">
+                <h2 class="section-title">Merge Requests</h2>
+
+                <div class="stats-row">
+                    <div class="stat-card horizontal">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="mrsMerged">0</div>
+                            <div class="stat-label">Merged</div>
+                        </div>
+                    </div>
+                    <div class="stat-card horizontal">
+                        <div class="stat-icon">🟡</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="mrsOpen">0</div>
+                            <div class="stat-label">Open</div>
+                        </div>
+                    </div>
+                    <div class="stat-card horizontal">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="mrsClosed">0</div>
+                            <div class="stat-label">Closed</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card full-width">
+                    <h3>Estado de Merge Requests</h3>
+                    <div class="chart-container">
+                        <canvas id="mrChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Activity Section -->
+            <section class="section hidden" id="activity">
+                <h2 class="section-title">Patrones de Actividad</h2>
+
+                <div class="stats-row">
+                    <div class="stat-card highlight">
+                        <div class="stat-label">Día más activo</div>
+                        <div class="stat-value" id="mostActiveDay">-</div>
+                    </div>
+                    <div class="stat-card highlight">
+                        <div class="stat-label">Racha más larga</div>
+                        <div class="stat-value" id="longestStreak">0 días</div>
+                    </div>
+                    <div class="stat-card highlight">
+                        <div class="stat-label">Commits nocturnos</div>
+                        <div class="stat-value" id="nightCommits">0</div>
+                    </div>
+                </div>
+
+                <div class="chart-card full-width">
+                    <h3>Heatmap de Actividad</h3>
+                    <div class="chart-container large">
+                        <canvas id="heatmapChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Projects Section -->
+            <section class="section hidden" id="projects">
+                <h2 class="section-title">Proyectos</h2>
+
+                <div class="chart-card full-width">
+                    <h3>Top Proyectos por Commits</h3>
+                    <div class="chart-container large">
+                        <canvas id="projectsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="projects-list" id="projectsList">
+                    <!-- Projects will be dynamically inserted -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tu GitLab Wrapped</title>
+    <meta name="description" content="Tu año en GitLab visualizado" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="stylesheet" href="wrapped.css" />
+  </head>
+
+  <body>
+    <div class="wrapped-app">
+      <!-- Navigation -->
+      <nav class="wrapped-nav">
+        <button class="nav-btn" id="prevBtn" disabled>
+          <span>←</span>
+        </button>
+        <div class="slide-counter">
+          <span id="currentSlide">1</span> / <span id="totalSlides">1</span>
+        </div>
+        <button class="nav-btn" id="nextBtn">
+          <span>→</span>
+        </button>
+      </nav>
+
+      <!-- Slides Container -->
+      <main class="slides-container" id="slidesContainer">
+        <!-- Slides will be dynamically inserted here -->
+      </main>
+
+      <!-- Progress Bar -->
+      <div class="story-progress">
+        <div class="progress-segments" id="progressSegments">
+          <!-- Segments added dynamically -->
+        </div>
+      </div>
+
+      <!-- Home button -->
+      <a href="../index.html" class="home-btn" title="Volver al inicio"> 🏠 </a>
+    </div>
+
+    <script src="wrapped.js"></script>
+  </body>
+</html>

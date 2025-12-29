@@ -1,0 +1,152 @@
+# GitLab Wrapped CI/CD Pipeline
+
+stages:
+  - extract
+  - transform
+  - analyze
+  - build
+  - deploy
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  RECAP_YEAR: "2025"
+  MODE: "team"
+
+# Cache Python dependencies
+cache:
+  paths:
+    - .cache/pip
+    - venv/
+
+# === EXTRACTION STAGE ===
+extract_data:
+  stage: extract
+  image: python:3.12-slim
+  before_script:
+    - python -m venv venv
+    - source venv/bin/activate
+    - pip install --upgrade pip
+    - pip install -r requirements.txt
+  script:
+    - echo "🔄 Starting data extraction..."
+    - python src/extract/run.py
+    - echo "✅ Extraction complete"
+  artifacts:
+    paths:
+      - data/raw/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - when: manual
+
+# === TRANSFORM STAGE ===
+transform_data:
+  stage: transform
+  image: python:3.12-slim
+  needs: ["extract_data"]
+  before_script:
+    - python -m venv venv
+    - source venv/bin/activate
+    - pip install -r requirements.txt
+  script:
+    - echo "🔄 Starting data normalization..."
+    - python src/transform/run.py
+    - echo "✅ Normalization complete"
+  artifacts:
+    paths:
+      - data/processed/
+    expire_in: 1 week
+
+# === ANALYZE STAGE ===
+calculate_metrics:
+  stage: analyze
+  image: python:3.12-slim
+  needs: ["transform_data"]
+  before_script:
+    - python -m venv venv
+    - source venv/bin/activate
+    - pip install -r requirements.txt
+  script:
+    - echo "📊 Calculating metrics..."
+    - python src/metrics/run.py
+    - echo "✅ Metrics calculated"
+  artifacts:
+    paths:
+      - data/metrics/
+    expire_in: 1 month
+
+generate_story:
+  stage: analyze
+  image: python:3.12-slim
+  needs: ["calculate_metrics"]
+  before_script:
+    - python -m venv venv
+    - source venv/bin/activate
+    - pip install -r requirements.txt
+  script:
+    - echo "📖 Generating story..."
+    - python src/storytelling/run.py
+    - echo "✅ Story generated"
+  artifacts:
+    paths:
+      - data/metrics/
+    expire_in: 1 month
+
+# === BUILD STAGE ===
+build_web:
+  stage: build
+  image: node:20-alpine
+  needs: ["generate_story"]
+  script:
+    - echo "🏗️ Preparing web files..."
+    # Copy metrics to web for static deployment
+    - mkdir -p web/data
+    - cp data/metrics/*.json web/data/ || true
+    - echo "✅ Web build complete"
+  artifacts:
+    paths:
+      - web/
+      - data/metrics/
+    expire_in: 1 month
+
+# === DEPLOY STAGE ===
+pages:
+  stage: deploy
+  needs: ["build_web"]
+  script:
+    - mkdir -p public
+    - cp -r web/* public/
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
+  environment:
+    name: production
+    url: $CI_PAGES_URL
+
+# === MANUAL TRIGGERS ===
+# Run full pipeline manually
+run_wrapped:
+  stage: extract
+  image: python:3.12-slim
+  when: manual
+  before_script:
+    - python -m venv venv
+    - source venv/bin/activate
+    - pip install -r requirements.txt
+  script:
+    - echo "🚀 Running full GitLab Wrapped pipeline..."
+    - python src/extract/run.py
+    - python src/transform/run.py
+    - python src/metrics/run.py
+    - python src/storytelling/run.py
+    - mkdir -p web/data
+    - cp data/metrics/*.json web/data/ || true
+    - echo "✅ GitLab Wrapped generation complete!"
+  artifacts:
+    paths:
+      - web/
+      - data/metrics/
+    expire_in: 1 month

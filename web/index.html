@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitLab Wrapped</title>
+    <meta name="description" content="Tu año en GitLab visualizado como nunca antes. Genera tu GitLab Wrapped personal.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Hero Section -->
+        <header class="hero">
+            <div class="hero-bg">
+                <div class="gradient-orb orb-1"></div>
+                <div class="gradient-orb orb-2"></div>
+                <div class="gradient-orb orb-3"></div>
+            </div>
+            <div class="hero-content">
+                <div class="logo">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                        <path d="M24 4L44 40H4L24 4Z" fill="url(#gradient1)"/>
+                        <defs>
+                            <linearGradient id="gradient1" x1="4" y1="40" x2="44" y2="4">
+                                <stop stop-color="#FC6D26"/>
+                                <stop offset="1" stop-color="#FCA326"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span>GitLab Wrapped</span>
+                </div>
+                <h1>Tu <span class="gradient-text">2025</span> en código</h1>
+                <p class="subtitle">Descubre tus estadísticas, logros y patrones de desarrollo</p>
+            </div>
+        </header>
+
+        <!-- Main Configuration Form -->
+        <main class="main-content">
+            <section class="config-section glass-card">
+                <h2>Genera tu Wrapped</h2>
+                <p class="section-desc">Ingresa tu token de GitLab para ver tus estadísticas personales</p>
+                
+                <form id="configForm" class="config-form">
+                    <div class="form-group">
+                        <label for="gitlabUrl">
+                            <span class="label-icon">🌐</span>
+                            GitLab URL
+                        </label>
+                        <input 
+                            type="url" 
+                            id="gitlabUrl" 
+                            placeholder="https://gitlab.com"
+                            value="https://gitlab.com"
+                            required
+                        >
+                        <span class="hint">URL de tu instancia de GitLab</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="accessToken">
+                            <span class="label-icon">🔑</span>
+                            Personal Access Token
+                        </label>
+                        <div class="token-input-wrapper">
+                            <input 
+                                type="password" 
+                                id="accessToken" 
+                                placeholder="glpat-xxxxxxxxxxxxxxxxxxxx"
+                                required
+                            >
+                            <button type="button" class="toggle-visibility" id="toggleToken">
+                                👁️
+                            </button>
+                        </div>
+                        <span class="hint">
+                            Necesitas un token con scope <code>read_api</code>. 
+                            <a href="#" id="tokenHelp">¿Cómo crearlo?</a>
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="year">
+                            <span class="label-icon">📅</span>
+                            Año
+                        </label>
+                        <select id="year">
+                            <option value="2025" selected>2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                        </select>
+                    </div>
+
+                    <div class="security-notice">
+                        <span class="security-icon">🔒</span>
+                        <span>Tu token se usa solo para la extracción y <strong>nunca se guarda</strong></span>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="generateBtn">
+                        <span class="btn-text">Generar mi Wrapped</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                </form>
+
+                <!-- Progress indicator -->
+                <div class="progress-section hidden" id="progressSection">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <p class="progress-text" id="progressText">Conectando con GitLab...</p>
+                </div>
+            </section>
+
+            <!-- Quick Links -->
+            <section class="links-section">
+                <a href="wrapped/index.html" class="link-card">
+                    <span class="link-icon">🎁</span>
+                    <span class="link-title">Ver Demo</span>
+                    <span class="link-desc">Explora un Wrapped de ejemplo</span>
+                </a>
+                <a href="dashboard/index.html" class="link-card">
+                    <span class="link-icon">📊</span>
+                    <span class="link-title">Dashboard</span>
+                    <span class="link-desc">Vista completa de métricas</span>
+                </a>
+            </section>
+        </main>
+
+        <!-- Token Help Modal -->
+        <div class="modal hidden" id="tokenModal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content glass-card">
+                <button class="modal-close" id="closeModal">×</button>
+                <h3>Cómo crear un Personal Access Token</h3>
+                <ol class="token-steps">
+                    <li>Ve a tu GitLab → <strong>Preferences</strong> → <strong>Access Tokens</strong></li>
+                    <li>Haz clic en <strong>Add new token</strong></li>
+                    <li>Nombre: <code>GitLab Wrapped</code></li>
+                    <li>Expiration: 7 días es suficiente</li>
+                    <li>Scopes: Marca <code>read_api</code></li>
+                    <li>Copia el token generado</li>
+                </ol>
+                <p class="modal-note">El token solo necesita permisos de lectura. No puede modificar nada.</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Hecho con 💜 para desarrolladores</p>
+            <p class="version">v1.0.0</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
